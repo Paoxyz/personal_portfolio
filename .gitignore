@@ -1,6 +1,8 @@
 node_modules
 .next
+.next-dev
 out
 .env.local
 .DS_Store
 *.log
+tsconfig.tsbuildinfo

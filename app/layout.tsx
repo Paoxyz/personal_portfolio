@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Space_Grotesk, Public_Sans } from "next/font/google";
 import "./globals.css";
 import { profile } from "@/data/profile";
+import SecretShortcutListener from "@/components/auth/SecretShortcutListener";
 
 const displayFont = Space_Grotesk({
   subsets: ["latin"],
@@ -27,7 +28,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${displayFont.variable} ${bodyFont.variable}`}>
-      <body>{children}</body>
+      <body>
+        <SecretShortcutListener />
+        {children}
+      </body>
     </html>
   );
 }
