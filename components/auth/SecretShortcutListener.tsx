@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { isAuthenticated } from "@/lib/auth";
+import { revealAdminPanel, toggleAdminPanel } from "@/lib/adminPanel";
 
 export default function SecretShortcutListener() {
   const router = useRouter();
@@ -32,23 +33,24 @@ export default function SecretShortcutListener() {
 
       e.preventDefault();
 
-      if (isAuthenticated()) {
-        if (pathname === "/" || pathname === "/projects") {
-          const el = document.getElementById("project-crud");
-          el?.scrollIntoView({ behavior: "smooth", block: "start" });
-        } else {
-          router.push("/#project-crud");
+      if (!isAuthenticated()) {
+        if (pathname !== "/admin/login") {
+          router.push("/admin/login");
         }
         return;
       }
 
-      if (pathname !== "/admin/login") {
-        router.push("/admin/login");
+      if (pathname === "/" || pathname === "/projects") {
+        toggleAdminPanel();
+      } else {
+        revealAdminPanel();
+        router.push("/");
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, { capture: true });
+    return () =>
+      window.removeEventListener("keydown", handleKeyDown, { capture: true });
   }, [pathname, router]);
 
   return null;

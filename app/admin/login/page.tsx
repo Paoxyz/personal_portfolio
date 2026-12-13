@@ -9,6 +9,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import GlassCard from "@/components/ui/GlassCard";
 import { setAuthenticated, verifyCredentials } from "@/lib/auth";
+import { hideAdminPanel, revealAdminPanel } from "@/lib/adminPanel";
 import { useAuthState } from "@/lib/usePortfolioStore";
 
 export default function AdminLoginPage() {
@@ -34,7 +35,8 @@ export default function AdminLoginPage() {
       }
 
       setAuthenticated(true);
-      router.push("/#project-crud");
+      revealAdminPanel();
+      router.push("/");
     } finally {
       setSubmitting(false);
     }
@@ -74,14 +76,18 @@ export default function AdminLoginPage() {
               </p>
               <div className="flex flex-wrap gap-3">
                 <Link
-                  href="/#project-crud"
+                  href="/"
+                  onClick={revealAdminPanel}
                   className="inline-flex items-center justify-center rounded-full bg-signal px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-signal2"
                 >
                   Open CRUD Manager
                 </Link>
                 <button
                   type="button"
-                  onClick={logout}
+                  onClick={() => {
+                    hideAdminPanel();
+                    logout();
+                  }}
                   className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2.5 text-sm text-mist/80 transition-colors hover:border-white/35"
                 >
                   <LogOut size={15} /> Log out

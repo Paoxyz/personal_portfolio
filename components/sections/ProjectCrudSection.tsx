@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   Check,
   Copy,
@@ -15,6 +15,11 @@ import {
 import GlassCard from "@/components/ui/GlassCard";
 import Badge from "@/components/ui/Badge";
 import { Project } from "@/types/project";
+import {
+  getAdminPanelVisibility,
+  hideAdminPanel,
+  subscribeAdminPanel,
+} from "@/lib/adminPanel";
 import { createUniqueSlug, normalizeExternalUrl } from "@/lib/projectsStore";
 import { useAuthState, useProjectsStore } from "@/lib/usePortfolioStore";
 
@@ -57,8 +62,13 @@ function projectToForm(project: Project): FormState {
 }
 
 export default function ProjectCrudSection() {
-  const { isAuthed, hydrated, logout } = useAuthState();
-  const { projects, updateAll, resetAll } = useProjectsStore();
+  const { isAuthed, logout } = useAuthState();
+  const isAdminPanelVisible = useSyncExternalStore(
+    subscribeAdminPanel,
+    getAdminPanelVisibility,
+    () => false
+  );
+  const { projects, hydrated, updateAll, resetAll } = useProjectsStore();
 
   const sectionRef = useRef<HTMLElement>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
@@ -72,15 +82,12 @@ export default function ProjectCrudSection() {
   const [errorMessage, setErrorMessage] = useState("");
   const [copied, setCopied] = useState(false);
 
-  // Scroll into view when arriving at /#project-crud after login or cross-page shortcut
   useEffect(() => {
-    if (!hydrated || !isAuthed) return;
-    if (window.location.hash === "#project-crud") {
-      requestAnimationFrame(() => {
-        sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    }
-  }, [hydrated, isAuthed]);
+    if (!hydrated || !isAuthed || !isAdminPanelVisible) return;
+    requestAnimationFrame(() => {
+      sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }, [hydrated, isAuthed, isAdminPanelVisible]);
 
   const existingCategories = useMemo(
     () => Array.from(new Set(projects.map((p) => p.category))),
@@ -98,9 +105,14 @@ export default function ProjectCrudSection() {
     );
   }, [projects, searchQuery]);
 
-  if (!hydrated || !isAuthed) {
+  if (!hydrated || !isAuthed || !isAdminPanelVisible) {
     return null;
   }
+
+  const handleLogout = () => {
+    hideAdminPanel();
+    logout();
+  };
 
   const handleField = (key: keyof FormState, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -285,7 +297,7 @@ export default function ProjectCrudSection() {
 
           <button
             type="button"
-            onClick={logout}
+            onClick={handleLogout}
             className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#111111] px-3.5 py-2 text-xs font-medium text-mist transition-colors hover:border-signal/60 hover:text-white"
           >
             <LogOut size={14} /> Log out

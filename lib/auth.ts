@@ -127,7 +127,9 @@ export async function verifyCredentials(
 export function isAuthenticated(): boolean {
   if (typeof window === "undefined") return false;
   try {
-    return window.localStorage.getItem(AUTH_STORAGE_KEY) === "authenticated";
+    // Clean up legacy localStorage key if present from older builds
+    window.localStorage.removeItem(AUTH_STORAGE_KEY);
+    return window.sessionStorage.getItem(AUTH_STORAGE_KEY) === "authenticated";
   } catch {
     return false;
   }
@@ -136,10 +138,11 @@ export function isAuthenticated(): boolean {
 export function setAuthenticated(value: boolean): void {
   if (typeof window === "undefined") return;
   try {
+    window.localStorage.removeItem(AUTH_STORAGE_KEY);
     if (value) {
-      window.localStorage.setItem(AUTH_STORAGE_KEY, "authenticated");
+      window.sessionStorage.setItem(AUTH_STORAGE_KEY, "authenticated");
     } else {
-      window.localStorage.removeItem(AUTH_STORAGE_KEY);
+      window.sessionStorage.removeItem(AUTH_STORAGE_KEY);
     }
     window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
   } catch {
