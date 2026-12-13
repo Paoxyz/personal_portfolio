@@ -3,7 +3,6 @@
 import { usePathname, useRouter } from "next/navigation";
 import { profile } from "@/data/profile";
 import { isAuthenticated } from "@/lib/auth";
-import { revealAdminPanel, toggleAdminPanel } from "@/lib/adminPanel";
 
 export default function Footer() {
   const router = useRouter();
@@ -15,11 +14,10 @@ export default function Footer() {
       return;
     }
 
-    if (pathname === "/" || pathname === "/projects") {
-      toggleAdminPanel();
-    } else {
-      revealAdminPanel();
+    if (pathname === "/admin") {
       router.push("/");
+    } else {
+      router.push("/admin");
     }
   };
 

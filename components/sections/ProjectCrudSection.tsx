@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Check,
   Copy,
@@ -15,11 +16,6 @@ import {
 import GlassCard from "@/components/ui/GlassCard";
 import Badge from "@/components/ui/Badge";
 import { Project } from "@/types/project";
-import {
-  getAdminPanelVisibility,
-  hideAdminPanel,
-  subscribeAdminPanel,
-} from "@/lib/adminPanel";
 import { createUniqueSlug, normalizeExternalUrl } from "@/lib/projectsStore";
 import { useAuthState, useProjectsStore } from "@/lib/usePortfolioStore";
 
@@ -62,15 +58,10 @@ function projectToForm(project: Project): FormState {
 }
 
 export default function ProjectCrudSection() {
+  const router = useRouter();
   const { isAuthed, logout } = useAuthState();
-  const isAdminPanelVisible = useSyncExternalStore(
-    subscribeAdminPanel,
-    getAdminPanelVisibility,
-    () => false
-  );
   const { projects, hydrated, updateAll, resetAll } = useProjectsStore();
 
-  const sectionRef = useRef<HTMLElement>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
 
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
@@ -81,13 +72,6 @@ export default function ProjectCrudSection() {
   const [statusMessage, setStatusMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!hydrated || !isAuthed || !isAdminPanelVisible) return;
-    requestAnimationFrame(() => {
-      sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  }, [hydrated, isAuthed, isAdminPanelVisible]);
 
   const existingCategories = useMemo(
     () => Array.from(new Set(projects.map((p) => p.category))),
@@ -105,13 +89,13 @@ export default function ProjectCrudSection() {
     );
   }, [projects, searchQuery]);
 
-  if (!hydrated || !isAuthed || !isAdminPanelVisible) {
+  if (!hydrated || !isAuthed) {
     return null;
   }
 
   const handleLogout = () => {
-    hideAdminPanel();
     logout();
+    router.push("/");
   };
 
   const handleField = (key: keyof FormState, value: string) => {
@@ -236,9 +220,8 @@ export default function ProjectCrudSection() {
 
   return (
     <section
-      ref={sectionRef}
       id="project-crud"
-      className="mx-auto mt-24 w-[92%] max-w-5xl scroll-mt-24"
+      className="mx-auto mt-10 w-[92%] max-w-5xl scroll-mt-24"
     >
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>

@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { isAuthenticated } from "@/lib/auth";
-import { revealAdminPanel, toggleAdminPanel } from "@/lib/adminPanel";
 
 export default function SecretShortcutListener() {
   const router = useRouter();
@@ -40,11 +39,10 @@ export default function SecretShortcutListener() {
         return;
       }
 
-      if (pathname === "/" || pathname === "/projects") {
-        toggleAdminPanel();
-      } else {
-        revealAdminPanel();
+      if (pathname === "/admin") {
         router.push("/");
+      } else {
+        router.push("/admin");
       }
     };
 
