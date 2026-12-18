@@ -9,7 +9,7 @@ export const profile = {
   objective:
     "Motivated and detail-oriented developer with experience across full-stack web systems, database design, and applied machine learning. Comfortable owning a project from schema to deployment, and from solo builds to shared GitHub repositories with a team.",
   resumeFile: "/PaoloGarciaResume.pdf", 
-  photo: "/images/profile/paolo.jpg",
+  photo: "/images/profile/paolo-garcia.jpg",
   available: true,
   socials: {
     github: "https://github.com/Paoxyz",
